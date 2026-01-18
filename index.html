@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Presentes | Casamento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DESIGN SYSTEM & ESTÉTICA (APPLE-LIKE) --- */
+        :root {
+            --cor-primaria: #B08D55; 
+            --cor-fundo: #FAFAFA;
+            --cor-texto: #1D1D1F; 
+            --fonte-titulo: 'Cormorant Garamond', serif;
+            --fonte-texto: 'Montserrat', sans-serif;
+            --sombra-suave: 0 4px 20px rgba(0,0,0,0.04);
+            --sombra-hover: 0 12px 30px rgba(0,0,0,0.08);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--cor-fundo);
+            font-family: var(--fonte-texto);
+            color: var(--cor-texto);
+            text-align: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Cabeçalho Minimalista */
+        header {
+            padding: 80px 20px 60px;
+            background-color: white;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        h1 {
+            font-family: var(--fonte-titulo);
+            font-size: 3.5rem;
+            color: var(--cor-primaria);
+            margin-bottom: 15px;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+        }
+
+        p.intro {
+            font-size: 1.15rem;
+            max-width: 640px;
+            margin: 0 auto;
+            color: #86868b;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* Grid Refinado */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .gift-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        /* Cartão de Presente */
+        .gift-card {
+            background: white;
+            border: none;
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--sombra-suave);
+        }
+
+        .gift-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--sombra-hover);
+        }
+
+        .gift-img {
+            width: 100%;
+            height: 220px;
+            background-color: #f5f5f7;
+            object-fit: cover;
+            object-position: center center;
+        }
+
+        .gift-info {
+            padding: 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .gift-title {
+            font-family: var(--fonte-titulo);
+            font-size: 1.6rem;
+            margin: 0 0 8px 0;
+            color: #1d1d1f;
+            line-height: 1.2;
+        }
+
+        .gift-price {
+            font-weight: 500;
+            color: #86868b;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-pix {
+            background-color: white;
+            color: var(--cor-primaria);
+            border: 1px solid var(--cor-primaria);
+            padding: 14px 0;
+            text-align: center;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-pix:hover {
+            background-color: var(--cor-primaria);
+            color: white;
+        }
+
+        /* Modal Clean */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 50px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #d1d1d6;
+            transition: color 0.2s;
+        }
+        
+        .close-btn:hover { color: #333; }
+
+        .pix-key-box {
+            background: #f5f5f7;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #1d1d1f;
+            border: none;
+        }
+
+        .btn-copy {
+            background-color: #1d1d1f;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: transform 0.1s;
+        }
+        
+        .btn-copy:active { transform: scale(0.96); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Lista de Presentes</h1>
+        <p class="intro">A presença de vocês é o nosso maior presente. Selecionamos alguns itens especiais para nossa nova fase.</p>
+    </header>
+
+    <div class="container">
+        <div class="gift-grid">
+
+            <div class="gift-card">
+                <img src="https://s2-casaejardim.glbimg.com/D5zjLo5iYGbM2FXW5tYL46lHm8I=/0x0:620x455/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_a0b7e59562ef42049f4e191fe476fe7d/internal_photos/bs/2023/p/m/oqoCq5QFOCvPBimI16zQ/2018-10-26-jantar-romantico.jpeg" class="gift-img" alt="Jantar Romântico">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Jantar romantico</h3>
+                        <p class="gift-price">Sugestão: R$ 350,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/3757942/pexels-photo-3757942.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Dia de Spa">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Dia de relaxamento (spa)</h3>
+                        <p class="gift-price">Sugestão: R$ 550,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/1483053/pexels-photo-1483053.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Lua de Mel">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Cota para lua de mel</h3>
+                        <p class="gift-price">Sugestão: R$ 600,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/3171815/pexels-photo-3171815.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Brinde">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Brinde com Champagne</h3>
+                        <p class="gift-price">Sugestão: R$ 230,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/848595/pexels-photo-848595.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Ski">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Viagem de Ski</h3>
+                        <p class="gift-price">Sugestão: R$ 2.200,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/1008155/pexels-photo-1008155.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Aeroporto VIP">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Refeição no aeroporto de guarulhos</h3>
+                        <p class="gift-price">Sugestão: R$ 120,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://casapetloja.com/cdn/shop/products/Sf35332da41cc4417bd4b31da211732a55.jpg?v=1672341644" class="gift-img" alt="Enxoval Pet">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Enxoval do nosso futuro pet</h3>
+                        <p class="gift-price">Sugestão: R$ 650,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/2912108/pexels-photo-2912108.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Vinhos">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Estoque de vinhos para receber vocês</h3>
+                        <p class="gift-price">Sugestão: R$ 240,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://s2-techtudo.glbimg.com/0RSgumNAEAczI3MO7uhP-4bHdFc=/0x0:1280x720/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2022/k/D/pSDpdpTB6uS0Sjvzpeag/lavaloucas-mitoseverdades.png" class="gift-img" alt="Lava Louças">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Maquina de lavar louças</h3>
+                        <p class="gift-price">Sugestão: R$ 4.500,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/302899/pexels-photo-302899.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Nespresso">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Estoque de nespresso</h3>
+                        <p class="gift-price">Sugestão: R$ 180,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://www.wine.com.br/winepedia/wp-content/uploads/2015/10/cellar.jpg" class="gift-img" alt="Adega">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Adega de vinhos</h3>
+                        <p class="gift-price">Sugestão: R$ 1.000,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://assets.decocache.com/breton/c61c1513-a92b-49c1-bace-f04a9dafebe0/fernanda-mobile.png" class="gift-img" alt="Mesa de Jantar">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Mesa de jantar</h3>
+                        <p class="gift-price">Sugestão: R$ 3.500,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://www.arquitetoalexandresouza.com.br/blog/wp-content/uploads/2023/09/POLTRONA-DE-LEITURA-01.jpg" class="gift-img" alt="Poltrona de Leitura">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Poltrona de Leitura</h3>
+                        <p class="gift-price">Sugestão: R$ 1.300,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/358319/pexels-photo-358319.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Europa">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Passagens de avião para europa</h3>
+                        <p class="gift-price">Sugestão: R$ 5.500,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/2405652/pexels-photo-2405652.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Ubatuba">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Final de semana em Ubatuba</h3>
+                        <p class="gift-price">Sugestão: R$ 630,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/4009402/pexels-photo-4009402.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Streaming">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Assinatura de Streaming por 1 ano</h3>
+                        <p class="gift-price">Sugestão: R$ 700,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://i.zst.com.br/thumbs/12/5/10/-23132760.jpg" class="gift-img" alt="Lençóis Egípcios">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Jogo de Lençóis de Algodão Egípcio</h3>
+                        <p class="gift-price">Sugestão: R$ 1.400,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://d28xs9ggjd6mx4.cloudfront.net/Custom/Content/Products/23/84/2384_ricosol-protetor-solar-corporal-locao-fps-30-180-g_l37_638470382466677377.webp" class="gift-img" alt="Protetor Solar">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Protetor solar para a Lua de Mel</h3>
+                        <p class="gift-price">Sugestão: R$ 100,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://ullerco.com/cdn/shop/articles/randonnee.jpg?v=1644586498" class="gift-img" alt="Montanhismo">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Equipamentos montanhismo para Ana flávia</h3>
+                        <p class="gift-price">Sugestão: R$ 1.300,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://i0.wp.com/catagua.com.br/wp-content/uploads/2023/11/veja-dicas-de-decoracao-para-apartamentos-pequenos.jpg?fit=1024%2C683&ssl=1" class="gift-img" alt="Decoração">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Decoração do apartamento novo</h3>
+                        <p class="gift-price">Sugestão: R$ 400,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://guiaviajarmelhor.com.br/wp-content/uploads/2018/04/Vinicolas-em-Mendoza-6.jpg" class="gift-img" alt="Vinícola">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Visita a vinicola na Argentina</h3>
+                        <p class="gift-price">Sugestão: R$ 280,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://s2-techtudo.glbimg.com/xaa5txYL_ATV881ePVuCOlzEczE=/0x0:700x478/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/S/f/lVPPMwT1uPCaZjEpiCOw/fr-101.jpg" class="gift-img" alt="Fechadura Digital">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Fechadura Eletrônica para modernizar o apartamento</h3>
+                        <p class="gift-price">Sugestão: R$ 1.350,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+            <div class="gift-card">
+                <img src="https://images.pexels.com/photos/351283/pexels-photo-351283.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Rio de Janeiro">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Final de semana no Rio de Janeiro</h3>
+                        <p class="gift-price">Sugestão: R$ 2.200,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+             <div class="gift-card">
+                <img src="https://images.pexels.com/photos/3094035/pexels-photo-3094035.jpeg?auto=compress&cs=tinysrgb&w=800" class="gift-img" alt="Cerâmica">
+                <div class="gift-info">
+                    <div>
+                        <h3 class="gift-title">Aulas de ceramica para noiva</h3>
+                        <p class="gift-price">Sugestão: R$ 520,00</p>
+                    </div>
+                    <a href="#" class="btn-pix" onclick="openModal()">Presentear</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="pixModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModalBtn()">&times;</span>
+            <h3 style="font-family: var(--fonte-titulo); font-size: 2rem; margin: 10px 0 20px; color: var(--cor-primaria);">Faça um Pix</h3>
+            <p style="color: #666; font-size: 0.95rem;">Para confirmar seu presente, copie a chave abaixo:</p>
+            
+            <div class="pix-key-box" id="pixKey">
+                ana.joao.casamento.26@gmail.com
+            </div>
+            
+            <button class="btn-copy" onclick="copyPix()">Copiar Chave Pix</button>
+            <p style="font-size: 0.8rem; margin-top: 20px; color: #aaa;">Banco: Nubank | Titular: João Pedro de Campos Badan</p>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            const modal = document.getElementById('pixModal');
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.style.opacity = '1'; }, 10); // Fade in suave
+        }
+
+        function closeModalBtn() {
+            document.getElementById('pixModal').style.display = 'none';
+        }
+
+        function closeModal(event) {
+            if (event.target.id === 'pixModal') {
+                document.getElementById('pixModal').style.display = 'none';
+            }
+        }
+
+        function copyPix() {
+            var keyText = document.getElementById("pixKey").innerText.trim();
+            navigator.clipboard.writeText(keyText).then(function() {
+                const btn = document.querySelector('.btn-copy');
+                const originalText = btn.innerText;
+                btn.innerText = "Copiado! ✓";
+                btn.style.backgroundColor = "#27ae60"; // Verde sucesso
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = "#1d1d1f";
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
